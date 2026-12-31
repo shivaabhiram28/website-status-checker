@@ -1,0 +1,44 @@
+[
+    {
+        "site": "https://www.google.com",
+        "status": "UP",
+        "status_code": 200,
+        "response_time_ms": 64.19,
+        "time": "2026-12-31T13:32:21.838447+00:00"
+    },
+    {
+        "site": "https://www.github.com",
+        "status": "UP",
+        "status_code": 200,
+        "response_time_ms": 120.44,
+        "time": "2026-12-31T13:32:21.838447+00:00"
+    },
+    {
+        "site": "https://www.wikipedia.org",
+        "status": "DOWN",
+        "status_code": 403,
+        "response_time_ms": 91.32,
+        "time": "2026-12-31T13:32:21.838447+00:00"
+    },
+    {
+        "site": "https://www.python.org",
+        "status": "UP",
+        "status_code": 200,
+        "response_time_ms": 23.7,
+        "time": "2026-12-31T13:32:21.838447+00:00"
+    },
+    {
+        "site": "https://www.youtube.com",
+        "status": "UP",
+        "status_code": 200,
+        "response_time_ms": 346.44,
+        "time": "2026-12-31T13:32:21.838447+00:00"
+    },
+    {
+        "site": "https://this-website-does-not-exist-12345.com",
+        "status": "DOWN",
+        "status_code": "N/A",
+        "response_time_ms": 43.06,
+        "time": "2026-12-31T13:32:21.838447+00:00"
+    }
+]
