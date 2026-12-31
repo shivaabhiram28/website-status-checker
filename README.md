@@ -131,3 +131,60 @@ GitHub: [shivaabhiram28](https://github.com/shivaabhiram28)
 ---
 
 Developed as part of a Python internship project.
+
+
+
+
+
+## Week 2: Docker Support and Result History
+
+The Website Status Checker now supports Docker
+and persistent JSON result history.
+
+### Features
+
+- Runs inside a Docker container.
+- Saves every website check in history.json.
+- Preserves previous check results.
+- Supports environment variables.
+- Handles missing or corrupted history files.
+
+### Build Docker Image
+
+```bash
+docker build -t uptimewatch .
+```
+
+### Run Docker Container
+
+```bash
+docker run --rm -v ./results:/app/results uptimewatch
+```
+
+### Change Timeout
+
+```bash
+docker run --rm -e TIMEOUT=2 -v ./results:/app/results uptimewatch
+```
+
+### Results
+
+All results are saved in:
+
+`results/history.json`
+
+Each record contains:
+
+- Time
+- Website
+- Status
+- HTTP status code
+- Response time in milliseconds
+
+### Technologies Used
+
+- Python
+- Requests
+- Docker
+- JSON
+- Git and GitHub
