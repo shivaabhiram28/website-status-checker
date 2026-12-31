@@ -1,3 +1,7 @@
+[![Website Checker Tests](https://github.com/shivaabhiram28/website-status-checker/actions/workflows/test.yml/badge.svg)](https://github.com/shivaabhiram28/website-status-checker/actions/workflows/test.yml)
+
+
+
 # Website Status Checker
 
 A Python-based command-line application that checks the availability of multiple websites and measures their HTTP response time.

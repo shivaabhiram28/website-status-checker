@@ -1,10 +1,11 @@
 
-import requests
-import time
-import sys
-import os
 import json
-from datetime import datetime, timezone
+import os
+import sys
+import time
+from datetime import UTC, datetime
+
+import requests
 
 # Environment variables with defaults
 TIMEOUT = float(os.getenv("TIMEOUT", "5"))
@@ -12,44 +13,61 @@ SITES_FILE = os.getenv("SITES_FILE", "sites.txt")
 RESULTS_FILE = os.getenv("RESULTS_FILE", "results/history.json")
 
 
-def check_website(url):
+def check_site(url):
+    """Check one website and return its result as a dictionary."""
     start_time = time.perf_counter()
 
     try:
         response = requests.get(url, timeout=TIMEOUT)
         response_time = (time.perf_counter() - start_time) * 1000
 
-        if response.status_code >= 400:
-            return "DOWN", response.status_code, response_time
+        status = "DOWN" if response.status_code >= 400 else "UP"
 
-        return "UP", response.status_code, response_time
+        return {
+            "site": url,
+            "status": status,
+            "status_code": response.status_code,
+            "response_time_ms": round(response_time, 2)
+        }
 
     except requests.exceptions.RequestException:
         response_time = (time.perf_counter() - start_time) * 1000
-        return "DOWN", "N/A", response_time
+
+        return {
+            "site": url,
+            "status": "DOWN",
+            "status_code": "N/A",
+            "response_time_ms": round(response_time, 2)
+        }
 
 
-def save_history(new_results):
-    os.makedirs(os.path.dirname(RESULTS_FILE) or ".", exist_ok=True)
+def load_sites(file_path=SITES_FILE):
+    """Read website URLs, skipping blank lines."""
+    with open(file_path, "r") as file:
+        return [line.strip() for line in file if line.strip()]
+
+
+def save_history(new_results, file_path=RESULTS_FILE):
+    """Append new results to the history JSON file."""
+    os.makedirs(os.path.dirname(file_path) or ".", exist_ok=True)
 
     history = []
 
-    # Load existing history safely
-    if os.path.exists(RESULTS_FILE):
+    if os.path.exists(file_path):
         try:
-            with open(RESULTS_FILE, "r") as file:
+            with open(file_path, "r") as file:
                 history = json.load(file)
 
             if not isinstance(history, list):
                 history = []
 
         except (json.JSONDecodeError, OSError):
-            print("Warning: History file is missing or corrupted. Starting fresh.")
+            print("Warning: History file is corrupted. Starting fresh.")
             history = []
 
     history.extend(new_results)
 
-    with open(RESULTS_FILE, "w") as file:
+    with open(file_path, "w") as file:
         json.dump(history, file, indent=4)
 
 
@@ -58,12 +76,7 @@ def main():
         print(f"Error: {SITES_FILE} not found.")
         sys.exit(1)
 
-    with open(SITES_FILE, "r") as file:
-        websites = [
-            line.strip()
-            for line in file
-            if line.strip()
-        ]
+    websites = load_sites()
 
     if not websites:
         print("No websites found in sites.txt.")
@@ -73,34 +86,27 @@ def main():
     print(f"{'WEBSITE':<55} {'STATUS':<10} {'CODE':<10} {'TIME (ms)'}")
     print("-" * 95)
 
-    any_down = False
     new_results = []
-    check_time = datetime.now(timezone.utc).isoformat()
+    check_time = datetime.now(UTC).isoformat()
 
     for website in websites:
-        status, code, response_time = check_website(website)
+        result = check_site(website)
+        result["time"] = check_time
+        new_results.append(result)
 
         print(
-            f"{website:<55} {status:<10} "
-            f"{code!s:<10} {response_time:.2f}"
+            f"{result['site']:<55} "
+            f"{result['status']:<10} "
+            f"{result['status_code']!s:<10} "
+            f"{result['response_time_ms']:.2f}"
         )
 
-        if status == "DOWN":
-            any_down = True
-
-        new_results.append({
-            "time": check_time,
-            "site": website,
-            "status": status,
-            "status_code": code,
-            "response_time_ms": round(response_time, 2)
-        })
-
+    # Save history BEFORE returning a failure exit code.
     save_history(new_results)
 
     print("\nHistory saved to:", RESULTS_FILE)
 
-    if any_down:
+    if any(result["status"] == "DOWN" for result in new_results):
         print("Some websites are DOWN!")
         sys.exit(1)
 
