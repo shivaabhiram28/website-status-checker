@@ -8,6 +8,12 @@ on:
 
 permissions:
   contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: true
 
 jobs:
   monitor:
@@ -29,16 +35,33 @@ jobs:
 
       - name: Run website checker
         run: |
-          python check.py || echo "Checker reported one or more DOWN websites. History was still saved."
+          python check.py || echo "Some websites are DOWN. History was saved."
 
-      - name: Commit updated history
+      - name: Send Discord alerts
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+        run: python alerts.py
+
+      - name: Build status page
+        run: python build_page.py
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+      - name: Commit updated history and status
         if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add results/history.json
+          git add results/history.json results/last_status.json
           if git diff --cached --quiet; then
-            echo "No history changes to commit."
+            echo "No history or status changes to commit."
           else
             git commit -m "Update website monitoring history"
             git push
