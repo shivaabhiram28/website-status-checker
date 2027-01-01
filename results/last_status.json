@@ -1,0 +1,8 @@
+{
+    "https://www.google.com": "UP",
+    "https://www.github.com": "UP",
+    "https://www.wikipedia.org": "DOWN",
+    "https://www.python.org": "UP",
+    "https://www.youtube.com": "UP",
+    "https://this-website-does-not-exist-12345.com": "DOWN"
+}
